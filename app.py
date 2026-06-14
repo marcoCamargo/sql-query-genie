@@ -64,24 +64,34 @@ db = DatabaseManager()
 st.subheader("🗂 Data Model")
 st.caption("Use this diagram to understand available entities, fields, and relationships.")
 
-st.graphviz_chart(
-    """
-digraph ER {
-    graph [rankdir=TB, splines=true, nodesep=0.6, ranksep=0.8, fontname="Helvetica"];
-    node [shape=record, style="rounded", fontname="Helvetica", fontsize=10];
-    edge [fontname="Helvetica", fontsize=9];
-
-    customers [label="{customers|id (PK)\\lname\\lemail\\lcountry\\lage\\lcreated_at\\l}"];
-    orders [label="{orders|id (PK)\\lcustomer_id (FK)\\lstatus\\ltotal_amount\\lorder_date\\l}"];
-    products [label="{products|id (PK)\\lname\\lcategory\\lprice\\lstock\\l}"];
-    order_items [label="{order_items|id (PK)\\lorder_id (FK)\\lproduct_id (FK)\\lquantity\\lunit_price\\l}"];
-
-    customers -> orders [label="1:N"];
-    orders -> order_items [label="1:N"];
-    products -> order_items [label="1:N"];
-}
-    """
-)
+_, col, _ = st.columns([0.5, 3, 0.5])
+with col:
+    st.code(
+        """
+┌──────────────────────────┐          ┌──────────────────────────────┐
+│         customers        │          │           products           │
+├──────────────────────────┤          ├──────────────────────────────┤
+│ id          (PK)         │          │ id          (PK)             │
+│ name                     │          │ name                         │
+│ email                    │          │ category                     │
+│ country                  │          │ price                        │
+│ age                      │          │ stock                        │
+│ created_at               │          └──────────────┬───────────────┘
+└────────────┬─────────────┘                         │ 1:N
+             │ 1:N                                   │
+             ▼                                       ▼
+┌──────────────────────────┐          ┌──────────────────────────────┐
+│          orders          │          │          order_items         │
+├──────────────────────────┤  1:N     ├──────────────────────────────┤
+│ id          (PK)         ├─────────►│ id          (PK)             │
+│ customer_id (FK)         │          │ order_id    (FK) ──► orders  │
+│ status                   │          │ product_id  (FK) ──► products│
+│ total_amount             │          │ quantity                     │
+│ order_date               │          │ unit_price                   │
+└──────────────────────────┘          └──────────────────────────────┘
+        """,
+        language=None,
+    )
 
 # User input
 pregunta = st.text_input(
